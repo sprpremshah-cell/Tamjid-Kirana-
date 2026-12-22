@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tamjid Kirana & General Store | Mohpa</title>
+  <style>
+    :root { --primary: #0f766e; --primary-dark: #0d5c56; --accent: #f59e0b; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 100px; }
+    header { background: var(--primary); color: #fff; padding: 12px 14px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.15); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.08rem; }
+    header p { margin: 2px 0 0; font-size: 0.72rem; opacity: 0.92; }
+    .bill-top-btn { background: #fef3c7; color: #78350f; border: none; padding: 7px 11px; border-radius: 8px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .banner { background: #fffbeb; border-left: 4px solid var(--accent); margin: 10px 12px; padding: 8px 12px; border-radius: 6px; font-size: 0.78rem; line-height: 1.4; }
+    .search-box { margin: 8px 12px 4px; }
+    .search-box input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    .cats { display: flex; gap: 7px; overflow-x: auto; padding: 6px 12px 10px; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn { background: #e2e8f0; color: #0f172a; border: none; padding: 6px 13px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .cat-btn.active { background: var(--primary); color: #fff; }
+    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 0 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+    .img-box { width: 100%; height: 92px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 2.35rem; margin-bottom: 7px; overflow: hidden; }
+    .img-box small { font-size: 0.62rem; font-weight: 700; opacity: 0.75; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .img-box img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .badge { position: absolute; top: 8px; left: 8px; background: #dc2626; color: #fff; font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .badge.green { background: #16a34a; }
+    .name { font-weight: 600; font-size: 0.84rem; margin-bottom: 4px; line-height: 1.25; }
+    .variant-select { width: 100%; padding: 5px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.76rem; margin-bottom: 6px; background: #f8fafc; color: #0f172a; font-weight: 500; }
+    .unit { font-size: 0.72rem; color: #64748b; margin-bottom: 6px; }
+    .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; min-height: 20px; }
+    .offer { font-size: 0.98rem; font-weight: 700; color: var(--primary); }
+    .mrp { font-size: 0.74rem; color: #94a3b8; text-decoration: line-through; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px; border-radius: 7px; font-weight: 600; font-size: 0.84rem; cursor: pointer; width: 100%; }
+    .btn.ask { background: #0284c7; }
+    .qty-ctrl { display: flex; align-items: center; justify-content: space-between; background: #f1f5f9; border-radius: 7px; padding: 2px; }
+    .qty-ctrl button { background: var(--primary); color: #fff; border: none; width: 28px; height: 28px; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; color: #fff; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 30; gap: 8px; }
+    .cart-bar-btns { display: flex; gap: 6px; }
+    .cart-bar button { border: none; padding: 9px 12px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .btn-order { background: #22c55e; color: #052e16; }
+    .btn-bill { background: #f59e0b; color: #451a03; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 40; align-items: flex-end; justify-content: center; }
+    .modal-content { background: #fff; width: 100%; max-width: 520px; border-radius: 16px 16px 0 0; padding: 16px; max-height: 90vh; overflow-y: auto; }
+    .modal-content h2 { margin: 0 0 10px; font-size: 1.08rem; }
+    .summary-line { display: flex; justify-content: space-between; margin: 5px 0; font-size: 0.86rem; gap: 8px; }
+    .form-group { margin-top: 9px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 3px; }
+    .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .wa-btn { margin-top: 12px; background: #16a34a; color: #fff; border: none; width: 100%; padding: 11px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .print-btn { margin-top: 8px; background: #0f172a; color: #fff; border: none; width: 100%; padding: 10px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .close-btn { background: #e2e8f0; color: #0f172a; border: none; padding: 5px 11px; border-radius: 6px; float: right; cursor: pointer; font-weight: 600; }
+    .bill-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.78rem; }
+    .bill-table th, .bill-table td { border-bottom: 1px solid #e2e8f0; padding: 5px 3px; text-align: left; }
+    .bill-table input { width: 100%; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.76rem; }
+    .bill-del { background: #fee2e2; color: #dc2626; border: none; border-radius: 4px; padding: 4px 7px; font-weight: 700; cursor: pointer; }
+    .add-row-btn { background: #e0f2fe; color: #0369a1; border: none; width: 100%; padding: 8px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; margin-top: 8px; cursor: pointer; }
+    .savings-box { background: #dcfce7; color: #166534; padding: 9px 12px; border-radius: 8px; margin-top: 10px; text-align: center; font-weight: 700; font-size: 0.9rem; }
+    @media print {
+      body * { visibility: hidden; }
+      #billModal, #billModal * { visibility: visible; }
+      #billModal { position: static; background: #fff; }
+      .modal-content { max-height: none; border-radius: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Tamjid Kirana & General Store</h1>
+    <p>Near Hanuman Mandir, Ward No. 13, Mohpa | 8483812341</p>
+  </div>
+  <button class="bill-top-btn" onclick="openBill()">🧾 Final Bill</button>
+</header>
+
+<div class="banner">
+  <strong>Loyalty Card:</strong> ₹500 ke har Cash/UPI order par <strong>1 Stamp</strong>. 5 Stamps = <strong>₹50 FREE Grocery!</strong><br>
+  <strong>Home Delivery:</strong> ₹500+ par <strong>FREE</strong> (neeche ₹20 charge).
+</div>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="Search sakhar, dal, oil, shampoo, soap..." oninput="renderProducts()" />
+</div>
+
+<div class="cats" id="catBar"></div>
+<div class="products" id="productGrid"></div>
+
+<div class="cart-bar" id="cartBar" style="display:none;">
+  <div>
+    <strong id="cartCount">0 Items</strong> • <span id="cartTotal">₹0</span><br>
+    <small id="cartSavings" style="color:#86efac;">You save ₹0</small>
+  </div>
+  <div class="cart-bar-btns">
+    <button class="btn-bill" onclick="openBill()">🧾 Bill</button>
+    <button class="btn-order" onclick="openCart()">Order →</button>
+  </div>
+</div>
+
+<!-- Customer Order Modal -->
+<div class="modal" id="cartModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeCart()">Close</button>
+    <h2>Your Order Summary</h2>
+    <div id="cartItemsList"></div>
+    <hr>
+    <div class="summary-line"><span>Fixed Items Total</span><span id="mSub">₹0</span></div>
+    <div class="summary-line" style="color:#16a34a;"><span>Total Savings</span><span id="mSave">₹0</span></div>
+    <div class="summary-line"><span>Delivery Charge</span><span id="mDel">₹0</span></div>
+    <div class="summary-line" style="font-weight:700; font-size:1.05rem;"><span>Payable Total</span><span id="mGrand">₹0</span></div>
+    <div id="loyaltyNote" style="font-size:0.78rem; color:#0f766e; margin-top:6px;"></div>
+    <div class="form-group"><label>Your Name</label><input type="text" id="custName" placeholder="e.g., Ramesh Patil" /></div>
+    <div class="form-group">
+      <label>Delivery Mode</label>
+      <select id="delMode" onchange="updateCartUI()">
+        <option value="delivery">Home Delivery (Mohpa)</option>
+        <option value="pickup">Self Pickup from Shop</option>
+      </select>
+    </div>
+    <div class="form-group" id="addrGroup"><label>Delivery Address / Landmark</label><input type="text" id="custAddr" placeholder="Ward No., House No., Landmark" /></div>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select id="payMode">
+        <option value="UPI (PhonePe/GPay)">UPI (PhonePe / GPay)</option>
+        <option value="Cash on Delivery">Cash on Delivery</option>
+      </select>
+    </div>
+    <button class="wa-btn" onclick="sendWhatsAppOrder()">Send Order on WhatsApp</button>
+  </div>
+</div>
+
+<!-- Shopkeeper Editable Final Bill Modal -->
+<div class="modal" id="billModal">
+  <div class="modal-content">
+    <button class="close-btn no-print" onclick="closeBill()">Close</button>
+    <h2>🧾 Final Bill — Tamjid Kirana</h2>
+    <p style="font-size:0.74rem; color:#64748b; margin:-6px 0 8px;">Ward No. 13, Mohpa | Ph: 8483812341</p>
+    <div class="row-2">
+      <div class="form-group" style="margin-top:0;"><label>Customer Name</label><input type="text" id="billCust" placeholder="Customer naam" /></div>
+      <div class="form-group" style="margin-top:0;"><label>Customer WhatsApp No.</label><input type="tel" id="billPhone" placeholder="10 digit number" /></div>
+    </div>
+
+    <table class="bill-table">
+      <thead>
+        <tr>
+          <th style="width:36%;">Item</th>
+          <th style="width:14%;">Qty</th>
+          <th style="width:18%;">MRP</th>
+          <th style="width:18%;">Rate</th>
+          <th style="width:14%;" class="no-print">Del</th>
+        </tr>
+      </thead>
+      <tbody id="billRows"></tbody>
+    </table>
+
+    <button class="add-row-btn no-print" onclick="addBillRow()">+ Naya Item Add Karein</button>
+
+    <div class="row-2" style="margin-top:10px;">
+      <div class="form-group" style="margin-top:0;"><label>Extra Discount (₹)</label><input type="number" id="billExtraDisc" value="0" min="0" oninput="calcBill()" /></div>
+      <div class="form-group" style="margin-top:0;"><label>Delivery Charge (₹)</label><input type="number" id="billDel" value="0" min="0" oninput="calcBill()" /></div>
+    </div>
+
+    <hr>
+    <div class="summary-line"><span>Total MRP Value</span><span id="bMrp">₹0</span></div>
+    <div class="summary-line"><span>Items Total</span><span id="bSub">₹0</span></div>
+    <div class="summary-line"><span>Extra Discount</span><span id="bDisc">-₹0</span></div>
+    <div class="summary-line"><span>Delivery Charge</span><span id="bDel">₹0</span></div>
+    <div class="summary-line" style="font-weight:700; font-size:1.1rem; color:#0f766e;"><span>FINAL BILL TOTAL</span><span id="bGrand">₹0</span></div>
+
+    <div class="savings-box" id="bSavingsBox">🎉 Customer Total Savings: ₹0</div>
+
+    <button class="wa-btn no-print" onclick="sendFinalBillWA()">📲 Send Final Bill on WhatsApp</button>
+    <button class="print-btn no-print" onclick="window.print()">🖨️ Print / Save PDF Bill</button>
+  </div>
+</div>
+
+<script>
+  const SHOP_WHATSAPP = "918483812341";
+  const FREE_DELIVERY_ABOVE = 500;
+  const DELIVERY_FEE = 20;
+
+  const categories = ["All", "Anaj & Aata", "Daal & Kathod", "Tel & Ghee", "Masale & Namak", "Chai & Nashta", "Personal Care", "Cleaning", "Pooja & Misc"];
+  const catColors = {
+    "Anaj & Aata": "linear-gradient(135deg,#fef3c7,#fde68a)",
+    "Daal & Kathod": "linear-gradient(135deg,#ffedd5,#fed7aa)",
+    "Tel & Ghee": "linear-gradient(135deg,#fef9c3,#fde047)",
+    "Masale & Namak": "linear-gradient(135deg,#fee2e2,#fecaca)",
+    "Chai & Nashta": "linear-gradient(135deg,#e0e7ff,#c7d2fe)",
+    "Personal Care": "linear-gradient(135deg,#fce7f3,#fbcfe8)",
+    "Cleaning": "linear-gradient(135deg,#dbeafe,#bfdbfe)",
+    "Pooja & Misc": "linear-gradient(135deg,#dcfce7,#bbf7d0)"
+  };
+
+  let currentCat = "All";
+
+  const products = [
+    { id: 1, cat: "Anaj & Aata", icon: "🍚", name: "Sakhar (Sugar)", variants: [{ label: "500 g", price: 29, mrp: 31 }, { label: "1 kg", price: 58, mrp: 62 }, { label: "2 kg", price: 116, mrp: 124 }, { label: "5 kg", price: 290, mrp: 310 }] },
+    { id: 2, cat: "Anaj & Aata", icon: "🌾", name: "Chakki Fresh Atta (Gehu Aata)", variants: [{ label: "5 kg", price: 200 }, { label: "10 kg", price: 400 }] },
+    { id: 3, cat: "Anaj & Aata", icon: "🍚", name: "Chawal (Rice)", variants: [{ label: "Kolam - 1 kg", price: 80 }, { label: "Kolam - 2 kg", price: 160 }, { label: "Kolam - 5 kg", price: 400 }, { label: "Sona Masoori - 1 kg", price: 0 }, { label: "Basmati - 1 kg", price: 0 }] },
+    { id: 4, cat: "Anaj & Aata", icon: "🍚", name: "Chappan Bhog Kanaki", variants: [{ label: "1 kg", price: 42 }, { label: "2 kg", price: 84 }, { label: "5 kg", price: 210 }] },
+    { id: 5, cat: "Anaj & Aata", icon: "🥣", name: "Patla Poha (Thin)", variants: [{ label: "500 g", price: 33 }, { label: "1 kg", price: 65 }] },
+    { id: 6, cat: "Anaj & Aata", icon: "🥣", name: "Jada Poha (Thick)", variants: [{ label: "500 g", price: 30 }, { label: "1 kg", price: 60 }] },
+    { id: 7, cat: "Anaj & Aata", icon: "🌽", name: "Makai Poha", variants: [{ label: "250 g", price: 20 }, { label: "500 g", price: 45 }] },
+    { id: 8, cat: "Anaj & Aata", icon: "🌾", name: "Rava (Sooji)", variants: [{ label: "250 g", price: 12 }, { label: "500 g", price: 24 }, { label: "1 kg", price: 48 }] },
+    { id: 9, cat: "Anaj & Aata", icon: "🌾", name: "Maida", variants: [{ label: "250 g", price: 12 }, { label: "500 g", price: 24 }, { label: "1 kg", price: 48 }] },
+    { id: 10, cat: "Anaj & Aata", icon: "🌾", name: "Besan (Chana Aata)", variants: [{ label: "250 g", price: 33 }, { label: "500 g", price: 65 }, { label: "1 kg", price: 130 }] },
+    { id: 11, cat: "Anaj & Aata", icon: "⚪", name: "Sabudana", variants: [{ label: "250 g", price: 24 }, { label: "500 g", price: 48 }, { label: "1 kg", price: 95 }] },
+    { id: 12, cat: "Anaj & Aata", icon: "🌾", name: "Jowar", unit: "1 kg", price: 0 },
+
+    { id: 13, cat: "Daal & Kathod", icon: "🫘", name: "Toor Dal (Arhar Dal)", variants: [{ label: "250 g", price: 35 }, { label: "500 g", price: 70 }, { label: "1 kg", price: 140 }] },
+    { id: 14, cat: "Daal & Kathod", icon: "🫘", name: "Chana Dal", variants: [{ label: "250 g", price: 25 }, { label: "500 g", price: 50 }, { label: "1 kg", price: 100 }] },
+    { id: 15, cat: "Daal & Kathod", icon: "🫘", name: "Moong Dal (Yellow)", variants: [{ label: "250 g", price: 30 }, { label: "500 g", price: 60 }, { label: "1 kg", price: 120 }] },
+    { id: 16, cat: "Daal & Kathod", icon: "🫘", name: "Urad Dal", variants: [{ label: "250 g", price: 30 }, { label: "500 g", price: 60 }, { label: "1 kg", price: 120 }] },
+    { id: 17, cat: "Daal & Kathod", icon: "🫘", name: "Masoor Dal", variants: [{ label: "250 g", price: 30 }, { label: "500 g", price: 60 }, { label: "1 kg", price: 120 }] },
+    { id: 18, cat: "Daal & Kathod", icon: "🫘", name: "Chana (Desi / Kabuli)", variants: [{ label: "Desi - 500 g", price: 60 }, { label: "Desi - 1 kg", price: 120 }, { label: "Kabuli - 500 g", price: 60 }, { label: "Kabuli - 1 kg", price: 120 }] },
+    { id: 19, cat: "Daal & Kathod", icon: "🥜", name: "Shengdana (Peanuts)", variants: [{ label: "250 g", price: 43 }, { label: "500 g", price: 85 }, { label: "1 kg", price: 170 }] },
+    { id: 20, cat: "Daal & Kathod", icon: "🫘", name: "Matki / Green Moong", variants: [{ label: "Matki - 500 g", price: 0 }, { label: "Green Moong - 500 g", price: 0 }] },
+
+    { id: 21, cat: "Tel & Ghee", icon: "🛢️", name: "Total Gold Cooking Oil", unit: "1L Pouch", mrp: 175, price: 150 },
+    { id: 22, cat: "Tel & Ghee", icon: "🧈", name: "Vanaspati Ghee (Dalda)", offerText: "10% OFF", variants: [{ label: "50 ml Pouch", price: 0 }, { label: "100 ml Pouch", price: 0 }, { label: "200 ml Pouch", price: 0 }] },
+
+    { id: 23, cat: "Masale & Namak", icon: "🧂", name: "Namak (Ankur)", unit: "1 kg", price: 9 },
+    { id: 24, cat: "Masale & Namak", icon: "🌶️", name: "Haldi Powder (Turmeric)", variants: [{ label: "100 g", price: 35 }, { label: "200 g", price: 70 }] },
+    { id: 25, cat: "Masale & Namak", icon: "🌶️", name: "Mirchi Powder (Red Chilli)", variants: [{ label: "200 g", price: 80 }, { label: "500 g", price: 160 }] },
+    { id: 26, cat: "Masale & Namak", icon: "🌿", name: "Dhana Powder (Coriander)", variants: [{ label: "100 g", price: 0 }, { label: "200 g", price: 0 }] },
+    { id: 27, cat: "Masale & Namak", icon: "🍛", name: "Suruchi Masala", variants: [{ label: "Goda Masala - 50g", price: 0 }, { label: "Goda Masala - 100g", price: 0 }, { label: "Garam Masala - 50g", price: 0 }, { label: "Garam Masala - 100g", price: 0 }] },
+    { id: 28, cat: "Masale & Namak", icon: "🌿", name: "Jeera (Cumin Seeds)", variants: [{ label: "50 g", price: 0 }, { label: "100 g", price: 0 }] },
+    { id: 29, cat: "Masale & Namak", icon: "🌿", name: "Mohri / Rai (Mustard Seeds)", variants: [{ label: "50 g", price: 0 }, { label: "100 g", price: 0 }] },
+    { id: 30, cat: "Masale & Namak", icon: "🍛", name: "Masala Pouch", variants: [{ label: "Sambar Masala", price: 0 }, { label: "Pav Bhaji Masala", price: 0 }, { label: "Maggi Masala", price: 0 }] },
+    { id: 31, cat: "Masale & Namak", icon: "🧂", name: "Hing (Asafoetida)", variants: [{ label: "10 g", price: 0 }, { label: "25 g", price: 0 }] },
+    { id: 32, cat: "Masale & Namak", icon: "🌿", name: "Kasuri Methi", variants: [{ label: "25 g", price: 0 }, { label: "50 g", price: 0 }] },
+
+    { id: 33, cat: "Chai & Nashta", icon: "☕", name: "Chai Patti", variants: [{ label: "Amrut - 100 g", price: 0 }, { label: "Amrut - 250 g", price: 0 }, { label: "Sahyadri - 250 g", price: 0 }, { label: "Red Label - 250 g", price: 0 }, { label: "Red Label - 500 g", price: 0 }] },
+    { id: 34, cat: "Chai & Nashta", icon: "☕", name: "Coffee", variants: [{ label: "Nescafe Sachet", price: 0 }, { label: "Nescafe 50 g", price: 0 }, { label: "Bru Sachet", price: 0 }, { label: "Bru 50 g", price: 0 }] },
+    { id: 35, cat: "Chai & Nashta", icon: "🍯", name: "Gud (Jaggery)", variants: [{ label: "250 g", price: 0 }, { label: "500 g", price: 0 }, { label: "1 kg", price: 0 }] },
+    { id: 36, cat: "Chai & Nashta", icon: "🥤", name: "Health Drink Sachet", variants: [{ label: "Bournvita Sachet", price: 0 }, { label: "Horlicks Sachet", price: 0 }, { label: "Boost Sachet", price: 0 }] },
+    { id: 37, cat: "Chai & Nashta", icon: "🍪", name: "Biscuits", variants: [{ label: "Parle-G (₹10)", price: 10 }, { label: "Marie Gold (₹10)", price: 10 }, { label: "Good Day (₹10)", price: 10 }, { label: "Monaco (₹10)", price: 10 }, { label: "Happy-Happy (₹10)", price: 10 }, { label: "CrackJack (₹10)", price: 10 }, { label: "Family Pack", price: 0 }] },
+    { id: 38, cat: "Chai & Nashta", icon: "🍜", name: "Noodles", variants: [{ label: "Maggi - Single", price: 0 }, { label: "Maggi - 4-Pack", price: 0 }, { label: "Yippee - Single", price: 0 }, { label: "Yippee - 4-Pack", price: 0 }] },
+    { id: 39, cat: "Chai & Nashta", icon: "🍅", name: "Tomato Ketchup / Sauce", variants: [{ label: "200 g", price: 0 }, { label: "500 g", price: 0 }] },
+    { id: 40, cat: "Chai & Nashta", icon: "🍓", name: "Jam (Kissan)", unit: "200 g", price: 0 },
+
+    { id: 41, cat: "Personal Care", icon: "🧴", name: "Joy Honey Almond Lotion", unit: "500 ml", mrp: 425, price: 200 },
+    { id: 42, cat: "Personal Care", icon: "🧼", name: "Bath Soap", variants: [{ label: "Santoor - Single (₹10)", price: 10 }, { label: "Lux - Single (₹10)", price: 10 }, { label: "Lifebuoy - Single (₹10)", price: 10 }, { label: "No.1 - Single (₹10)", price: 10 }, { label: "Dettol - Pack of 4", price: 0 }, { label: "Medimix - Pack of 4", price: 0 }, { label: "Dove - Single / Pack", price: 0 }, { label: "Pears - Single / Pack", price: 0 }] },
+    { id: 43, cat: "Personal Care", icon: "🧼", name: "Santoor Abhyang Glow", unit: "150 g", mrp: 74, price: 60 },
+    { id: 44, cat: "Personal Care", icon: "🧴", name: "Hair Oil", variants: [{ label: "Parachute Coconut (₹10)", price: 10 }, { label: "Parachute Coconut (₹20)", price: 20 }, { label: "Bajaj Almond (₹10)", price: 10 }, { label: "Bajaj Almond (₹20)", price: 20 }, { label: "Sarso Oil - 100 ml", price: 0 }] },
+    { id: 45, cat: "Personal Care", icon: "🧴", name: "Shampoo & Conditioner", variants: [{ label: "Clinic Plus - Sachet", price: 0 }, { label: "Clinic Plus - Bottle", price: 0 }, { label: "Sunsilk - Sachet", price: 0 }, { label: "Sunsilk - Bottle", price: 0 }, { label: "Head & Shoulders - Sachet", price: 0 }, { label: "Head & Shoulders - Bottle", price: 0 }, { label: "Dove Shampoo - Sachet", price: 0 }, { label: "Chick Shampoo - Sachet", price: 0 }, { label: "Tresemme - Sachet", price: 0 }, { label: "Dove Conditioner", price: 0 }] },
+    { id: 46, cat: "Personal Care", icon: "🪥", name: "Toothpaste", variants: [{ label: "Colgate (₹10)", price: 10 }, { label: "Colgate (₹20)", price: 20 }, { label: "Pepsodent (₹10)", price: 10 }, { label: "Closeup (₹10)", price: 10 }, { label: "Dantkanti - 100 g", price: 0 }] },
+    { id: 47, cat: "Personal Care", icon: "🪥", name: "Toothbrush", variants: [{ label: "Colgate - 1 Pc", price: 0 }, { label: "Oral-B - 1 Pc", price: 0 }] },
+    { id: 48, cat: "Personal Care", icon: "🧴", name: "Talcum Powder", variants: [{ label: "Ponds - 50 g", price: 0 }, { label: "Ponds - 100 g", price: 0 }, { label: "Dermicool - 100 g", price: 0 }] },
+    { id: 49, cat: "Personal Care", icon: "🧴", name: "Face Wash", variants: [{ label: "Garnier - 50 g", price: 0 }, { label: "Ponds - 50 g", price: 0 }] },
+
+    { id: 50, cat: "Cleaning", icon: "🧺", name: "Detergent Powder", variants: [{ label: "Nirma - 1 kg", price: 80 }, { label: "Fena - 1 kg", price: 80 }, { label: "Wheel - 1 kg", price: 80 }, { label: "Surf Excel - 500 g", price: 0 }, { label: "Surf Excel - 1 kg", price: 0 }] },
+    { id: 51, cat: "Cleaning", icon: "🧼", name: "Washing Soap Bar", variants: [{ label: "Rin - ₹10", price: 10 }, { label: "Vim - ₹10", price: 10 }, { label: "Wheel - ₹10", price: 10 }, { label: "Surf Excel Bar - ₹20", price: 20 }, { label: "Sargam Pack - ₹45", price: 45 }] },
+    { id: 52, cat: "Cleaning", icon: "🧽", name: "Bartan Powder", variants: [{ label: "Bhaiyaji - 200 g", price: 28 }, { label: "Pitambari - 100 g", price: 0 }] },
+    { id: 53, cat: "Cleaning", icon: "🧽", name: "Dishwash Gel (Vim Liquid)", variants: [{ label: "250 ml", price: 0 }, { label: "500 ml", price: 0 }] },
+    { id: 54, cat: "Cleaning", icon: "🧹", name: "Floor Cleaner", variants: [{ label: "Lizol - 500 ml", price: 0 }, { label: "Phenyl - 1 L", price: 0 }] },
+    { id: 55, cat: "Cleaning", icon: "🚽", name: "Toilet Cleaner (Harpic)", unit: "500 ml", price: 0 },
+
+    { id: 56, cat: "Pooja & Misc", icon: "🪔", name: "Special Premium Agarbatti", unit: "200g / Pack", price: 60 },
+    { id: 57, cat: "Pooja & Misc", icon: "🥥", name: "Sukha Naral / Khobra", unit: "1 Nag", price: 45 },
+    { id: 58, cat: "Pooja & Misc", icon: "🪔", name: "Kapoor (Camphor)", variants: [{ label: "50 g", price: 0 }, { label: "100 g", price: 0 }] },
+    { id: 59, cat: "Pooja & Misc", icon: "🪔", name: "Dhoop / Sambrani", unit: "1 Box", price: 0 },
+    { id: 60, cat: "Pooja & Misc", icon: "🔥", name: "Machis (Matchbox)", unit: "10-Pack", price: 0 },
+    { id: 61, cat: "Pooja & Misc", icon: "🕯️", name: "Mombatti (Candles)", unit: "1 Pack", price: 0 },
+    { id: 62, cat: "Pooja & Misc", icon: "🦟", name: "All Out / Goodknight", variants: [{ label: "Coil Pack", price: 0 }, { label: "Liquid Refill", price: 0 }] }
+  ];
+
+  const selectedVar = {};
+  const cart = {};
+  let billItems = [];
+
+  function getActiveVariant(p) {
+    if (!p.variants) return { label: p.unit || "", price: p.price || 0, mrp: p.mrp || 0, key: `${p.id}` };
+    const idx = selectedVar[p.id] || 0;
+    const v = p.variants[idx];
+    return { label: v.label, price: v.price || 0, mrp: v.mrp || 0, key: `${p.id}_${idx}` };
+  }
+
+  function onVariantChange(prodId, idx) { selectedVar[prodId] = parseInt(idx, 10); renderProducts(); }
+
+  function renderCats() {
+    document.getElementById("catBar").innerHTML = categories.map(c =>
+      `<button class="cat-btn ${c === currentCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+    ).join("");
+  }
+
+  function setCat(c) { currentCat = c; renderCats(); renderProducts(); }
+
+  function renderProducts() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const grid = document.getElementById("productGrid");
+    grid.innerHTML = "";
+    products.filter(p => (currentCat === "All" || p.cat === currentCat) && (
+      p.name.toLowerCase().includes(q) || (p.variants && p.variants.some(v => v.label.toLowerCase().includes(q)))
+    )).forEach(p => {
+      const av = getActiveVariant(p);
+      let badgeHtml = "";
+      if (p.offerText) badgeHtml = `<span class="badge green">${p.offerText}</span>`;
+      else if (av.mrp && av.price > 0 && av.mrp > av.price) badgeHtml = `<span class="badge">${Math.round(((av.mrp - av.price) / av.mrp) * 100)}% OFF</span>`;
+
+      const qty = cart[av.key] ? cart[av.key].qty : 0;
+      const bg = catColors[p.cat] || "#f1f5f9";
+      const imgHtml = p.img
+        ? `<div class="img-box"><img src="${p.img}" alt="${p.name}" onerror="this.parentElement.style.background='${bg}';this.parentElement.innerHTML='${p.icon}<small>${p.cat}</small>'"></div>`
+        : `<div class="img-box" style="background:${bg};">${p.icon}<small>${p.cat}</small></div>`;
+
+      const selectorHtml = p.variants
+        ? `<select class="variant-select" onchange="onVariantChange(${p.id}, this.value)">${p.variants.map((v, i) => `<option value="${i}" ${(selectedVar[p.id] || 0) === i ? 'selected' : ''}>${v.label}${v.price > 0 ? ' - ₹' + v.price : ''}</option>`).join("")}</select>`
+        : `<div class="unit">${p.unit || ""}</div>`;
+
+      const priceHtml = av.price > 0
+        ? `<span class="offer">₹${av.price}</span>${av.mrp && av.mrp > av.price ? `<span class="mrp">₹${av.mrp}</span>` : ""}`
+        : `<span class="offer" style="font-size:0.78rem;color:#0284c7;">Rate on WhatsApp</span>`;
+
+      const safeName = p.name.replace(/'/g, "\\'");
+      const safeLabel = av.label.replace(/'/g, "\\'");
+      const btnHtml = qty === 0
+        ? `<button class="btn ${av.price === 0 ? 'ask' : ''}" onclick="changeQty('${av.key}', '${safeName}', '${safeLabel}', ${av.price}, ${av.mrp || 0}, 1)">+ Add</button>`
+        : `<div class="qty-ctrl"><button onclick="changeQty('${av.key}', '${safeName}', '${safeLabel}', ${av.price}, ${av.mrp || 0}, -1)">-</button><span><strong>${qty}</strong></span><button onclick="changeQty('${av.key}', '${safeName}', '${safeLabel}', ${av.price}, ${av.mrp || 0}, 1)">+</button></div>`;
+
+      grid.innerHTML += `<div class="card">${badgeHtml}${imgHtml}<div class="name">${p.name}</div>${selectorHtml}<div class="price-row">${priceHtml}</div>${btnHtml}</div>`;
+    });
+  }
+
+  function changeQty(key, name, label, price, mrp, delta) {
+    if (!cart[key]) cart[key] = { name, label, price, mrp, qty: 0 };
+    cart[key].qty = Math.max(0, cart[key].qty + delta);
+    if (cart[key].qty === 0) delete cart[key];
+    renderProducts();
+    updateCartUI();
+  }
+
+  function getTotals() {
+    let sub = 0, savings = 0, count = 0;
+    for (const item of Object.values(cart)) {
+      if (item.price > 0) {
+        sub += item.price * item.qty;
+        if (item.mrp && item.mrp > item.price) savings += (item.mrp - item.price) * item.qty;
+      }
+      count += item.qty;
+    }
+    const mode = document.getElementById("delMode").value;
+    const del = (mode === "delivery" && sub > 0 && sub < FREE_DELIVERY_ABOVE) ? DELIVERY_FEE : 0;
+    return { sub, savings, del, grand: sub + del, count };
+  }
+
+  function updateCartUI() {
+    const t = getTotals();
+    document.getElementById("cartBar").style.display = t.count > 0 ? "flex" : "none";
+    document.getElementById("cartCount").innerText = `${t.count} Item${t.count > 1 ? 's' : ''}`;
+    document.getElementById("cartTotal").innerText = t.sub > 0 ? `₹${t.grand}` : "Ask Rate";
+    document.getElementById("cartSavings").innerText = t.savings > 0 ? `You save ₹${t.savings}` : "WhatsApp Order Ready";
+    document.getElementById("addrGroup").style.display = document.getElementById("delMode").value === "delivery" ? "block" : "none";
+    document.getElementById("mSub").innerText = `₹${t.sub}`;
+    document.getElementById("mSave").innerText = `-₹${t.savings}`;
+    document.getElementById("mDel").innerText = t.del === 0 ? "FREE" : `₹${t.del}`;
+    document.getElementById("mGrand").innerText = `₹${t.grand}`;
+
+    const stamps = Math.floor(t.sub / 500);
+    document.getElementById("loyaltyNote").innerText = stamps > 0
+      ? `🎉 You earn ${stamps} Loyalty Card Stamp(s) with this order!`
+      : `Add ₹${Math.max(0, 500 - t.sub)} more in fixed-rate items for FREE delivery + 1 Loyalty Stamp.`;
+
+    let listHtml = "";
+    for (const item of Object.values(cart)) {
+      listHtml += `<div class="summary-line"><span>${item.name} (${item.label}) x ${item.qty}</span><span>${item.price > 0 ? "₹" + (item.price * item.qty) : "Rate on WA"}</span></div>`;
+    }
+    document.getElementById("cartItemsList").innerHTML = listHtml || "<p>Cart is empty.</p>";
+  }
+
+  function openCart() { updateCartUI(); document.getElementById("cartModal").style.display = "flex"; }
+  function closeCart() { document.getElementById("cartModal").style.display = "none"; }
+
+  function sendWhatsAppOrder() {
+    const name = document.getElementById("custName").value.trim() || "Customer";
+    const mode = document.getElementById("delMode").value;
+    const addr = document.getElementById("custAddr").value.trim();
+    const pay = document.getElementById("payMode").value;
+    const t = getTotals();
+
+    let msg = `*New Order - Tamjid Kirana Store*\nCustomer: ${name}\nMode: ${mode === "delivery" ? "Home Delivery" : "Self Pickup"}\n`;
+    if (mode === "delivery") msg += `Address: ${addr || "Not provided"}\n`;
+    msg += `Payment: ${pay}\n\n*Items:*\n`;
+    for (const item of Object.values(cart)) {
+      msg += `• ${item.name} (${item.label}) x ${item.qty} = ${item.price > 0 ? "₹" + (item.price * item.qty) : "Confirm Rate"}\n`;
+    }
+    msg += `\nFixed Items Total: ₹${t.sub}\nTotal Savings: ₹${t.savings}\nDelivery: ${t.del === 0 ? "FREE" : "₹" + t.del}\n*Payable Total: ₹${t.grand}*`;
+    window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  // ===== FINAL BILL SYSTEM (EDITABLE) =====
+  function openBill() {
+    billItems = Object.values(cart).map(i => ({
+      name: `${i.name} (${i.label})`,
+      qty: i.qty,
+      mrp: i.mrp > 0 ? i.mrp : i.price,
+      rate: i.price
+    }));
+    if (billItems.length === 0) billItems.push({ name: "", qty: 1, mrp: 0, rate: 0 });
+    document.getElementById("billCust").value = document.getElementById("custName").value || "";
+    renderBillRows();
+    document.getElementById("billModal").style.display = "flex";
+  }
+
+  function closeBill() { document.getElementById("billModal").style.display = "none"; }
+
+  function renderBillRows() {
+    const tbody = document.getElementById("billRows");
+    tbody.innerHTML = billItems.map((it, idx) => `
+      <tr>
+        <td><input type="text" value="${it.name.replace(/"/g, '&quot;')}" oninput="billItems[${idx}].name=this.value" placeholder="Item name"></td>
+        <td><input type="number" value="${it.qty}" min="1" oninput="billItems[${idx}].qty=parseFloat(this.value)||0; calcBill()"></td>
+        <td><input type="number" value="${it.mrp}" min="0" oninput="billItems[${idx}].mrp=parseFloat(this.value)||0; calcBill()"></td>
+        <td><input type="number" value="${it.rate}" min="0" oninput="billItems[${idx}].rate=parseFloat(this.value)||0; calcBill()"></td>
+        <td class="no-print"><button class="bill-del" onclick="removeBillRow(${idx})">X</button></td>
+      </tr>
+    `).join("");
+    calcBill();
+  }
+
+  function addBillRow() { billItems.push({ name: "", qty: 1, mrp: 0, rate: 0 }); renderBillRows(); }
+  function removeBillRow(idx) { billItems.splice(idx, 1); renderBillRows(); }
+
+  function calcBill() {
+    let totalMrp = 0, sub = 0;
+    billItems.forEach(it => {
+      const q = it.qty || 0;
+      const r = it.rate || 0;
+      const m = it.mrp > r ? it.mrp : r;
+      totalMrp += m * q;
+      sub += r * q;
+    });
+    const extraDisc = parseFloat(document.getElementById("billExtraDisc").value) || 0;
+    const del = parseFloat(document.getElementById("billDel").value) || 0;
+    const grand = Math.max(0, sub - extraDisc + del);
+    const totalSavings = Math.max(0, (totalMrp - sub) + extraDisc);
+
+    document.getElementById("bMrp").innerText = `₹${totalMrp.toFixed(0)}`;
+    document.getElementById("bSub").innerText = `₹${sub.toFixed(0)}`;
+    document.getElementById("bDisc").innerText = `-₹${extraDisc.toFixed(0)}`;
+    document.getElementById("bDel").innerText = `₹${del.toFixed(0)}`;
+    document.getElementById("bGrand").innerText = `₹${grand.toFixed(0)}`;
+    document.getElementById("bSavingsBox").innerText = `🎉 Customer Total Savings: ₹${totalSavings.toFixed(0)}`;
+    return { totalMrp, sub, extraDisc, del, grand, totalSavings };
+  }
+
+  function sendFinalBillWA() {
+    const cust = document.getElementById("billCust").value.trim() || "Customer";
+    const rawPhone = document.getElementById("billPhone").value.replace(/\D/g, "");
+    const target = rawPhone.length === 10 ? "91" + rawPhone : SHOP_WHATSAPP;
+    const b = calcBill();
+
+    let msg = `*🧾 FINAL BILL - Tamjid Kirana & General Store*\nWard No. 13, Mohpa | Ph: 8483812341\nCustomer: ${cust}\n\n*Items:*\n`;
+    billItems.forEach(it => {
+      if (it.name.trim()) {
+        msg += `• ${it.name} x ${it.qty} @ ₹${it.rate} = ₹${(it.qty * it.rate).toFixed(0)}\n`;
+      }
+    });
+    msg += `\nTotal MRP: ₹${b.totalMrp.toFixed(0)}\nItems Total: ₹${b.sub.toFixed(0)}`;
+    if (b.extraDisc > 0) msg += `\nExtra Discount: -₹${b.extraDisc.toFixed(0)}`;
+    if (b.del > 0) msg += `\nDelivery Charge: ₹${b.del.toFixed(0)}`;
+    msg += `\n*FINAL PAYABLE: ₹${b.grand.toFixed(0)}*\n*🎉 Aapki Total Savings: ₹${b.totalSavings.toFixed(0)}*\n\nDhanyawad! Phir aaiyega 🙏`;
+    window.open(`https://wa.me/${target}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  renderCats();
+  renderProducts();
+</script>
+</body>
+</html>
